@@ -128,6 +128,51 @@ def buscar():
     resultados = cursor.fetchall()
     db.close()
     return render_template('buscar.html', resultados=resultados, especie=especie)
+# ─── CITAS ───────────────────────────────────────────────────────────
+@app.route('/citas')
+def citas():
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute("""
+        SELECT c.*, m.nombre as nombre_mascota, v.nombre as nombre_veterinario
+        FROM citas c
+        JOIN mascotas m ON c.mascota_id = m.id
+        JOIN veterinarios v ON c.veterinario_id = v.id
+    """)
+    datos = cursor.fetchall()
+    db.close()
+    return render_template('citas.html', citas=datos)
+
+@app.route('/citas/nuevo', methods=['GET', 'POST'])
+def nueva_cita():
+    db = get_db()
+    cursor = db.cursor()
+    if request.method == 'POST':
+        mascota_id = request.form['mascota_id']
+        veterinario_id = request.form['veterinario_id']
+        fecha_hora = request.form['fecha_hora']
+        motivo = request.form['motivo']
+        estado = request.form['estado']
+        cursor.execute("INSERT INTO citas (mascota_id, veterinario_id, fecha_hora, motivo, estado) VALUES (%s, %s, %s, %s, %s)",
+                      (mascota_id, veterinario_id, fecha_hora, motivo, estado))
+        db.commit()
+        db.close()
+        return redirect(url_for('citas'))
+    cursor.execute("SELECT * FROM mascotas")
+    mascotas = cursor.fetchall()
+    cursor.execute("SELECT * FROM veterinarios")
+    veterinarios = cursor.fetchall()
+    db.close()
+    return render_template('nueva_cita.html', mascotas=mascotas, veterinarios=veterinarios)
+
+@app.route('/citas/eliminar/<int:id>')
+def eliminar_cita(id):
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute("DELETE FROM citas WHERE id=%s", (id,))
+    db.commit()
+    db.close()
+    return redirect(url_for('citas'))
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
