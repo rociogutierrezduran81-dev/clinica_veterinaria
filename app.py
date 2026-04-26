@@ -117,17 +117,26 @@ def eliminar_mascota(id):
 @app.route('/buscar')
 def buscar():
     especie = request.args.get('especie', '')
+    raza = request.args.get('raza', '')
+    propietario = request.args.get('propietario', '')
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("""
-        SELECT m.*, p.nombre as nombre_propietario 
-        FROM mascotas m 
+    query = """
+        SELECT m.*, p.nombre as nombre_propietario
+        FROM mascotas m
         JOIN propietarios p ON m.propietario_id = p.id
         WHERE m.especie LIKE %s
-    """, ('%' + especie + '%',))
+        AND m.raza LIKE %s
+        AND p.nombre LIKE %s
+    """
+    cursor.execute(query, (
+        '%' + especie + '%',
+        '%' + raza + '%',
+        '%' + propietario + '%'
+    ))
     resultados = cursor.fetchall()
     db.close()
-    return render_template('buscar.html', resultados=resultados, especie=especie)
+    return render_template('buscar.html', resultados=resultados, especie=especie, raza=raza, propietario=propietario)
 # ─── CITAS ───────────────────────────────────────────────────────────
 @app.route('/citas')
 def citas():

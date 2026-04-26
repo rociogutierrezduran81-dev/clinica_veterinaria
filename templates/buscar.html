@@ -20,12 +20,18 @@
     <h2>🔍 Buscar Mascotas</h2>
     <form method="GET">
         <div class="input-group mb-3">
-            <input type="text" name="especie" class="form-control" 
-                   placeholder="Buscar por especie (ej: Perro, Gato...)"
-                   value="{{ especie }}">
-            <button type="submit" class="btn btn-dark">Buscar</button>
-        </div>
-    </form>
+            <input type="text" name="especie" class="form-control mb-2"
+               placeholder="Buscar por especie (ej: Perro, Gato...)"
+               value="{{ especie }}">
+        <input type="text" name="raza" class="form-control mb-2"
+               placeholder="Buscar por raza (ej: Labrador, Siamés...)"
+               value="{{ raza }}">
+        <input type="text" name="propietario" class="form-control mb-2"
+               placeholder="Buscar por propietario (ej: María...)"
+               value="{{ propietario }}">
+        <button type="submit" class="btn btn-dark">Buscar</button>
+    </div>
+</form>
     {% if resultados %}
     <table class="table table-bordered">
         <thead class="table-dark">
